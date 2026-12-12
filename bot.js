@@ -74,9 +74,30 @@ function responder(mensaje, usuario) {
 }
 
 const servidor = http.createServer((req, res) => {
-  res.writeHead(200, {
-    "Content-Type": "text/plain; charset=utf-8"
-  });
+  const url = new URL(req.url, "http://localhost");
+
+  if (url.pathname === "/") {
+    res.writeHead(200, {
+      "Content-Type": "text/plain; charset=utf-8"
+    });
+    return res.end(nombre + " está funcionando.");
+  }
+
+  if (url.pathname === "/prueba") {
+    const mensaje = url.searchParams.get("mensaje") || "!ayuda";
+    const usuario = url.searchParams.get("usuario") || "";
+
+    const respuesta = responder(mensaje, usuario);
+
+    res.writeHead(200, {
+      "Content-Type": "text/plain; charset=utf-8"
+    });
+    return res.end(respuesta);
+  }
+
+  res.writeHead(404);
+  res.end("No encontrado");
+});
   res.end(nombre + " está funcionando.");
 });
 
