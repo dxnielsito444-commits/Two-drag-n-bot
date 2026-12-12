@@ -3,43 +3,80 @@ const http = require("http");
 
 const nombre = "🐉 TWO DRAGÓN BOT";
 
+// Dueño principal configurado en Render
+const OWNER = process.env.OWNER_NUMBER || "";
+
+let admins = [];
+
 const comandos = {
   "!ayuda": () => `
-🐉 TWO DRAGÓN BOT
+🐉 TWO DRAGÓN
 
-!ayuda - Ver comandos
-!reglas - Ver reglas
-!chiste - Contar un chiste
-!juego - Jugar
-!bienvenida - Dar bienvenida
-!admin - Información de administración
+!ayuda
+!reglas
+!chiste
+!admins
+!owner
+!addadmin NUMERO
+!deladmin NUMERO
 `,
 
   "!reglas": () => `
-📜 REGLAS DE TWO DRAGÓN
-
+📜 REGLAS TWO DRAGÓN
 1. Respeta a todos.
 2. No spam.
 3. No insultos.
-4. Diviértete.
-5. Respeta a los administradores.
+4. Respeta a los administradores.
 `,
 
-  "!chiste": () => "😂 ¿Qué hace un dragón en internet? ¡Navega por la red!",
-  "!juego": () => "🎮 ¡Bienvenido al juego de TWO DRAGÓN!",
-  "!bienvenida": () => "🐉 ¡Bienvenido a TWO DRAGÓN! 🔥",
-  "!admin": () => "👑 Herramientas para administradores."
+  "!chiste": () =>
+    "😂 ¿Qué hace un dragón en internet? ¡Navega por la red!",
+
+  "!admins": () =>
+    admins.length
+      ? "🛡️ Administradores:\n" + admins.join("\n")
+      : "No hay administradores secundarios.",
+
+  "!owner": () => "👑 El dueño principal es TWO DRAGÓN."
 };
 
-function responder(mensaje) {
-  const comando = mensaje.trim().toLowerCase();
+function responder(mensaje, usuario) {
+  const partes = mensaje.trim().split(/\s+/);
+  const comando = partes[0].toLowerCase();
+
+  if (comando === "!addadmin") {
+    if (usuario !== OWNER) return "⛔ Solo el dueño puede usar este comando.";
+
+    const numero = partes[1];
+    if (!numero) return "Usa: !addadmin NUMERO";
+
+    if (!admins.includes(numero)) admins.push(numero);
+    return "✅ Administrador agregado.";
+  }
+
+  if (comando === "!deladmin") {
+    if (usuario !== OWNER) return "⛔ Solo el dueño puede usar este comando.";
+
+    const numero = partes[1];
+    if (!numero) return "Usa: !deladmin NUMERO";
+
+    admins = admins.filter(a => a !== numero);
+    return "✅ Administrador eliminado.";
+  }
+
+  const esAdmin = usuario === OWNER || admins.includes(usuario);
+
+  if (!esAdmin) return "⛔ No tienes permiso para usar comandos.";
+
   return comandos[comando]
     ? comandos[comando]()
     : "🐉 Escribe !ayuda para ver los comandos.";
 }
 
 const servidor = http.createServer((req, res) => {
-  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+  res.writeHead(200, {
+    "Content-Type": "text/plain; charset=utf-8"
+  });
   res.end(nombre + " está funcionando.");
 });
 
@@ -47,5 +84,5 @@ const puerto = process.env.PORT || 3000;
 
 servidor.listen(puerto, () => {
   console.log(nombre + " está activo en el puerto " + puerto);
-  console.log(responder("!ayuda"));
+  console.log("Dueño principal configurado:", OWNER ? "Sí" : "No");
 });
