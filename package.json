@@ -1,0 +1,9 @@
+{
+  "name": "two-dragon-bot",
+  "version": "1.0.0",
+  "description": "TWO DRAGÓN BOT",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  }
+}
